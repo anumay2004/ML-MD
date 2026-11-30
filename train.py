@@ -84,4 +84,89 @@ param_grids={
   },
   
   "RandomForest":{
-    "model
+    "model__n_estimators":[100,200],
+    "model__max_depth":[None,5,10]
+    "model__min_samples_split":[2.5]
+  },
+        "SVM":{
+                "model__C":[0.1,1,10],
+                "model__Kernel":["linear","rbf"],
+                "model__gamma":["scale","auto"]
+        }
+}
+
+#STEP6:Run GridSearchCV for every algorithm
+result=[]
+best_model={}
+for model_name,model in models.items():
+        print("\n"+"="*60)
+        print("Running:",model_name)
+        print("="*60)
+        pipeline=Pipeline([
+                ("scaler",StandardScaler()),
+                ("model",model)
+        ])
+        grid_search=GridSearchCV(
+                estimator=pipeline,
+                param_grid=param_grids[model_name],
+                scoring="f1",
+                cv=5,
+                n_jobs=-1
+        )
+        grid_search.fit(X_train,y_train)
+        best_models[model_name]=grid_search.best_estimator_
+        result.append({
+        "Model":model_name,
+        "BestF1Score":grid_search.best_score_,
+        "BestParameters":grid_search.best_params_
+        })
+        print("BestF1Score:",
+        round(grid_serch.best_score_,4))
+        print("Best Parameters":,
+        grid_search.best_params_)
+
+#STEP7:Compare all models
+reslt_df=pd.DataFrame(results)
+result_df=result_df.sort_values(
+        by="BestF1Score",
+        ascending=False
+)
+print("\n"+"="*60)
+print("MODEL COMPARISON")
+print("="*60)
+print(
+        result_df[
+        ["Model","BestF1Score"]
+        ].to_string(index=False)
+)
+
+#STEP8:Select the best model
+best_model_name=result_df.iloc[0]["Model"]
+best_model=best_models[best_model_name]
+best_cv_f1=result_df.iloc[0]["BestF1Score"]
+print("\nBest model based on CVF1-score:")
+print(best_model_name)
+print("\nBestCVF1-score:")
+print(round(best_cv_f1,4))
+
+#STEP9:Evaluate on unseen test data
+y_pred=best_model.predict(X_test)
+print("\n"="*60
+print("FINAL MODEL EVALUATION")
+print("="*60)
+print("Accuracy:",accuracy_score(y_test,y_pred))
+print("\nClassificationReport:")
+print(
+        classification_report(
+                y_test,
+                y_pred,
+                target_names=data.target_names
+        )
+)
+print("\nConfusionMatrix:")
+print(confusion_matrix(y_test,y_pred))
+
+#STEP10:Save the best model
+joblib.dump(best_model,"best_model.joblib")
+print("\nBest model saved succesfully!")
+print("Model:",best_model_name)
