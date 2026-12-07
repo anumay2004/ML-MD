@@ -1,8 +1,7 @@
-# STEP 1: Import libraries
+# STEP 1: Importlibraries
 
 import pandas as pd
 import joblib
-
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.pipeline import Pipeline
@@ -59,19 +58,13 @@ print("Testing samples:", X_test.shape[0])
 
 models = {
 
-    "Logistic Regression": LogisticRegression(
-        max_iter=5000
-    ),
+    "Logistic Regression": LogisticRegression( max_iter=5000),
 
     "KNN": KNeighborsClassifier(),
 
-    "Decision Tree": DecisionTreeClassifier(
-        random_state=42
-    ),
+    "Decision Tree": DecisionTreeClassifier( random_state=42 ),
 
-    "Random Forest": RandomForestClassifier(
-        random_state=42
-    ),
+    "Random Forest": RandomForestClassifier( random_state=42),
 
     "SVM": SVC()
 }
@@ -139,15 +132,13 @@ for model_name, model in models.items():
 
     results.append({
         "Model": model_name,
-        "BestF1Score": grid_search.best_score_,
-        "BestParameters": grid_search.best_params_
+        "Best F1 Score": grid_search.best_score_,
+        "Best Parameters": grid_search.best_params_
     })
 
-    print("Best F1 Score:",
-          round(grid_search.best_score_, 4))
+    print("Best F1 Score:",round(grid_search.best_score_, 4))
 
-    print("Best Parameters:",
-          grid_search.best_params_)
+    print("Best Parameters:",grid_search.best_params_)
 
 
 # STEP 7: Compare all models
@@ -155,7 +146,7 @@ for model_name, model in models.items():
 result_df = pd.DataFrame(results)
 
 result_df = result_df.sort_values(
-    by="BestF1Score",
+    by="Best F1 Score",
     ascending=False
 )
 
@@ -165,7 +156,7 @@ print("=" * 60)
 
 print(
     result_df[
-        ["Model", "BestF1Score"]
+        ["Model", "Best F1 Score"]
     ].to_string(index=False)
 )
 
@@ -176,13 +167,10 @@ best_model_name = result_df.iloc[0]["Model"]
 
 best_model = best_models[best_model_name]
 
-best_cv_f1 = result_df.iloc[0]["BestF1Score"]
+best_cv_f1 = result_df.iloc[0]["Best F1 Score"]
 
-print("\nBest model based on CV F1-score:")
-print(best_model_name)
-
-print("\nBest CV F1-score:")
-print(round(best_cv_f1, 4))
+print("\nBest model based on CV F1-score:",best_model_name)
+print("Best CV F1-score:",round(best_cv_f1,4))
 
 
 # STEP 9: Evaluate on unseen test data
@@ -194,8 +182,6 @@ print("FINAL MODEL EVALUATION")
 print("=" * 60)
 
 print("Accuracy:", accuracy_score(y_test, y_pred))
-
-print("F1Score:",f1_score(y_test,y_pred))
 
 print("\nClassification Report:")
 
