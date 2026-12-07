@@ -31,7 +31,7 @@ returnX.iloc[:5]
 #TEST1:Check whether model loads successfullu
 def test_model_loads(model):
 
-  assertmodelis notNone
+  assert model is not None
 
 #TEST2:Check whether model generates predictions
 def test_model_prediction(model,sample_data):
