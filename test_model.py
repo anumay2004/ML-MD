@@ -28,7 +28,7 @@ X=pd.DataFrame(
 
 returnX.iloc[:5]
 
-#TEST1:Check whether model loads successfullu
+#TEST1:Check whether model loads successfully
 def test_model_loads(model):
 
   assert model is not None
