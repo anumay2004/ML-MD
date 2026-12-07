@@ -88,7 +88,7 @@ probabilities=output["probabilities"]
 assert"maligent"inprobabilities
 assert"benign"inprobabilities
 assert0<=probabilities["maligent"]<=1
-assert0<=probablities["benign]<=1
+assert0<=probablities["benign"]<=1
 
 
                             
