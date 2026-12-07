@@ -1,3 +1,6 @@
+
+# test_model.py
+
 import os
 import joblib
 import numpy as np
@@ -7,88 +10,108 @@ import pytest
 from sklearn.datasets import load_breast_cancer
 from predict import make_prediction
 
-MODEL_PATH="best_model.joblib"
 
-#FIXTURE1:Load the trained model
+MODEL_PATH = "best_model.joblib"
+
+
+# FIXTURE 1: Load the trained model
 @pytest.fixture
 def model():
-  assertos.path.exists(MODEL_PATH),"Model files not found!"
-  returnjoblib.load(MODEL_PATH)
 
-#FIXTURE2:Prepare sample input data
+    assert os.path.exists(MODEL_PATH), "Model file not found!"
+
+    return joblib.load(MODEL_PATH)
+
+
+# FIXTURE 2: Prepare sample input data
 @pytest.fixture
 def sample_data():
 
-  data=load_breast_cancer()
+    data = load_breast_cancer()
 
-X=pd.DataFrame(
-  data.data,
-  columns=data.feature_names
-)
+    X = pd.DataFrame(
+        data.data,
+        columns=data.feature_names
+    )
 
-returnX.iloc[:5]
+    return X.iloc[:5]
 
-#TEST1:Check whether model loads successfully
+
+# TEST 1: Check whether model loads successfully
 def test_model_loads(model):
 
-  assert model is not None
+    assert model is not None
 
-#TEST2:Check whether model generates predictions
-def test_model_prediction(model,sample_data):
-  predictions=model.predict(sample_data)
 
-assert predictions is not None
+# TEST 2: Check whether model generates predictions
+def test_model_prediction(model, sample_data):
 
-#TEST3:Check prediction dimentions
-def test_predition_shape(model,sample_data):
+    predictions = model.predict(sample_data)
 
-  prediction=model.predict(sample_data)
+    assert predictions is not None
 
-assert len(predictions)==len(sample_data)
 
-#TEST4:Check valid prediction labels
-def test_prediction_values(model,sample_data):
-  predictions=model.predict(sample_data)
-  assert set(predictions).issubset({0,1})
+# TEST 3: Check prediction dimensions
+def test_prediction_shape(model, sample_data):
 
-#TEST5:Check prediction probabilities
-def test_prediction_probabilities(model,sample_data):
+    predictions = model.predict(sample_data)
 
-  probabilities=model.predict_proba(sample_data)
+    assert len(predictions) == len(sample_data)
 
-assertprobabilities.shape==(5,2)
 
-assertnp.all(probabilities>=0)
-assertnp.all(probabilities>=1)
-assertnp.allclose(probabilties.sum(axis=1),1)
+# TEST 4: Check valid prediction labels
+def test_prediction_values(model, sample_data):
 
-#TEST6:Check pipeline structure
+    predictions = model.predict(sample_data)
+
+    assert set(predictions).issubset({0, 1})
+
+
+# TEST 5: Check prediction probabilities
+def test_prediction_probabilities(model, sample_data):
+
+    probabilities = model.predict_proba(sample_data)
+
+    assert probabilities.shape == (5, 2)
+
+    assert np.all(probabilities >= 0)
+
+    assert np.all(probabilities <= 1)
+
+    assert np.allclose(probabilities.sum(axis=1), 1)
+
+
+# TEST 6: Check pipeline structure
 def test_model_pipeline(model):
 
-  asserthasattr(model,"named_steps")
-  assert"scalar"inmodel.named_steps
-  assert"model"inmodel.named_steps
+    assert hasattr(model, "named_steps")
 
-#TEST7:Check reusable predictionfunction
-def test_make_prediction(model,sample_data):
+    assert "scaler" in model.named_steps
 
-  output=make_prediction(model,sample_data)
-
-assert"prediction"inoutput
-
-assertoutput["prediction"]in{"Malignant","Benign"}
-
-#TEST8:Check probabilities returned by prediction function
-deftest_make_prediction_probabilities(model,sample_data):
-
-output=make_prediction(model,sample_data)
-
-probabilities=output["probabilities"]
-
-assert"maligent"inprobabilities
-assert"benign"inprobabilities
-assert0<=probabilities["maligent"]<=1
-assert0<=probablities["benign"]<=1
+    assert "model" in model.named_steps
 
 
-                            
+# TEST 7: Check reusable prediction function
+def test_make_prediction(model, sample_data):
+
+    output = make_prediction(model, sample_data)
+
+    assert "prediction" in output
+
+    assert output["prediction"] in {"Malignant", "Benign"}
+
+
+# TEST 8: Check probabilities returned by prediction function
+def test_make_prediction_probabilities(model, sample_data):
+
+    output = make_prediction(model, sample_data)
+
+    probabilities = output["probabilities"]
+
+    assert "malignant" in probabilities
+
+    assert "benign" in probabilities
+
+    assert 0 <= probabilities["malignant"] <= 1
+
+    assert 0 <= probabilities["benign"] <= 1
