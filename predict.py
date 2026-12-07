@@ -20,7 +20,7 @@ result="Malignant"ifprediction[0]==0else"Benign"
 return{
   "predictoin":result,
   "probabilities":{
-    "malignant":probabilities[0][0]'
+    "malignant":probabilities[0][0]
     "benign":probabilities[0][1]
 
   }
