@@ -1,53 +1,54 @@
+
+
 name: Automated Model Training
 
 on:
- push:
-  branches: ["main"]
- pull_request:
-  branches: ["main"]
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
 
 jobs:
- train-model:
-  runs-on: ubuntu-latest
+  train-model:
+    runs-on: ubuntu-latest
 
-  steps:
-   - name: CheckoutRepositoryCode
-     uses: actions/checkout@v4
+    steps:
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
 
-   - name: CheckRepositoryFiles
-     run: |
-      echo "Currentdirectory:"
-      pwd
-      echo"Files in repositoryroot:"
-      ls-la
-      echo"Searchingfortest_model.py:"
-      find.-name"test_model.py"
-     
-   - name: CheckoutRepositoryCode
-     uses: action/checkout@V4
+      - name: Check Repository Files
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Files in repository root:"
+          ls -la
+          echo "Searching for test_model.py:"
+          find . -name "test_model.py"
 
-   - name: SetupPython
-     uses: action/setup-python@v5
-     with:
-      python-version: '3.10'
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
 
-   - name: InstallDependencies
-     run: |
-      python-mpip install--upgrade pip
-      python-mpip install pandas numpy scikit-learnjoblib pytest
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
 
-   - name: ExecuteModelTraining
-     run: pythontrain.py
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pandas numpy scikit-learn joblib pytest
 
-   - name: ExecuteModelInference
-     run: pytest-vtest_model.py
+      - name: Execute Model Training
+        run: python train.py
 
-   - name: ExecuteModelInference
-     run: pythonpredict.py
+      - name: Execute Model Tests
+        run: pytest -v test_model.py
 
-   - name: UploadTrainModel
-     uses: action/upload-artifact@v4
-     with:
-      name: trained-ml-model
-      path: best_model.joblib
-  
+      - name: Execute Model Inference
+        run: python predict.py
+
+      - name: Upload Trained Model
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-ml-model
+          path: best_model.joblib
